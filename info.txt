@@ -1,0 +1,225 @@
+# Ma'arif Ul Uloom – Website Content
+
+---
+
+## Logo Section
+
+* **Madarsa Logo** (Left)
+* **Welfare Society Logo** (Right)
+* Urdu Madarsa Logo (Right)
+* Tagline: *“Nurturing Faith, Knowledge, and Moral Values”*
+
+---
+
+## Navigation Menu (Clickable / Scroll-to Sections)
+
+* Home
+
+* About Us
+
+* Our Vision & Mission
+
+* What We Offer- 
+  a. Courses & Teaching, 
+  b. Student Development,
+  c. Welfare Activies
+
+* Photos Gallery
+
+* Videos Gallery
+
+* Our Teachers
+
+* Donate
+
+* Contact Us
+
+*(Each menu item should redirect/scroll to its respective section)*
+
+---
+
+## Home Section
+
+Welcome to **Ma'arif Ul Uloom**, a place dedicated to providing quality Islamic education to children and students. Our madarsa focuses on teaching the Holy Quran, Islamic values, moral ethics, and character building in a peaceful and nurturing environment.
+
+We aim to develop not only religious understanding but also strong moral foundations that help students become responsible and respectful members of society.
+
+---
+
+## About Us
+
+**Ma'arif Ul Uloom** is a non-profit Islamic educational institution established with the goal of spreading authentic Islamic knowledge among young children and students. Our madarsa provides a safe, disciplined, and spiritually enriching environment where students learn the teachings of Islam along with essential moral values.
+
+We believe education is the key to building a better future, and our efforts are focused on shaping students with good character, strong faith, and ethical behavior.
+
+---
+
+## Our Vision & Mission
+
+### Our Vision
+
+To create a generation that is morally strong, spiritually aware, and guided by the teachings of the Quran and Sunnah.
+
+### Our Mission
+
+* To provide Quranic education with proper Tajweed
+* To teach basic Islamic knowledge and practices
+* To instill moral values, discipline, and ethics
+* To support underprivileged children through welfare programs
+* To promote peace, respect, and compassion in society
+
+---
+
+## What We Offer
+
+* Quran learning with Tajweed
+* Hifz (Quran memorization) guidance
+* Basic Islamic studies (Fiqh, Aqeedah, Duas)
+* Moral and ethical education
+* Character building sessions
+* Islamic manners and daily Sunnah practices
+* Special attention to small children
+
+---
+
+## Courses & Teaching Method
+
+Our teaching approach is child-friendly and structured to suit different age groups.
+
+### Courses Include:
+
+* Noorani Qaida
+* Quran Reading with Tajweed
+* Quran Memorization (Hifz)
+* Basic Islamic Beliefs (Aqeedah)
+* Islamic Manners and Etiquettes
+* Moral Stories from Islamic History
+
+### Teaching Methodology:
+
+* Qualified and experienced teachers
+* Small class sizes for personal attention
+* Practical learning with daily life examples
+* Regular assessments and feedback
+
+---
+
+## Photos Gallery
+
+This section showcases images of:
+
+* Madarsa classrooms
+* Students learning Quran
+* Prayer sessions
+* Islamic events and celebrations
+* Welfare and charity activities
+
+*(Clicking images opens full view)*
+
+---
+
+## Videos Gallery
+
+This section includes:
+
+* Quran recitation videos by students
+* Islamic lectures
+* Madarsa events and programs
+* Moral and educational sessions
+
+*(Clicking videos opens video player)*
+
+---
+
+## Our Teachers
+
+Our teachers are well-qualified, dedicated, and trained in Islamic education.
+
+* Experienced Quran teachers
+* Hifz instructors
+* Islamic studies scholars
+* Child-friendly teaching approach
+
+They guide students with patience, care, and sincerity.
+
+---
+
+## Student Development
+
+We focus on the overall development of students:
+
+* Spiritual growth
+* Moral discipline
+* Respectful behavior
+* Cleanliness and punctuality
+* Confidence in recitation and understanding
+
+Students are encouraged to practice what they learn in daily life.
+
+---
+
+## Welfare Activities
+
+As a welfare society, we actively support:
+
+* Free education for needy students
+* Distribution of books and learning materials
+* Food and ration drives
+* Support for orphans and underprivileged families
+* Community awareness programs
+
+---
+
+## Donate
+
+Your donations help us continue our mission of Islamic education and welfare.
+
+### Why Donate?
+
+* Support Quran education
+* Help poor and orphan children
+* Maintain madarsa facilities
+* Fund welfare and charity programs
+
+### Donation Options:
+
+* One-time donation
+* Monthly support
+* Zakat
+* Sadaqah
+
+*(Click Donate button to proceed to payment section)*
+
+---
+
+## Contact Us
+
+We welcome you to connect with us.
+
+**Ma'arif Ul Uloom**
+
+* Address: [Add Address Here]
+* Phone: [Add Contact Number]
+* Email: [Add Email Address]
+
+### Follow Us
+
+* Facebook
+* Instagram
+* YouTube
+
+---
+
+## Footer Section
+
+© Ma'arif Ul Uloom. All Rights Reserved.
+
+---
+
+### Website Credits
+
+**Designed & Developed by Rehan Khan**
+
+* Photo: [Your Photo Here]
+
+*Serving Islam through Education, Ethics, and Welfare.*
