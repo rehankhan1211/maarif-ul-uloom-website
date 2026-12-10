@@ -13,32 +13,72 @@ import {
     Image as ImageIcon,
     Video as VideoIcon,
     Loader2,
+    CheckSquare,
+    Square,
+    AlertTriangle,
 } from 'lucide-react';
 import { Reveal3D, TiltCard3D } from './Motion3D';
 import { supabase, isSupabaseConfigured, GALLERY_BUCKET } from '../lib/supabase';
 
-const STATIC_PHOTOS = [
-    { id: 'static-1', src: '/gallery/Exam Class Diniyat awwal 1.jpeg', alt: 'Exam Class Diniyat Awwal 1', isStatic: true },
-    { id: 'static-2', src: '/gallery/Exam Class Diniyat Duwwam 1.jpeg', alt: 'Exam Class Diniyat Duwwam 1', isStatic: true },
-    { id: 'static-3', src: '/gallery/exam class hifz 1.jpeg', alt: 'Exam Class Hifz 1', isStatic: true },
-    { id: 'static-4', src: '/gallery/event1.jpeg', alt: 'Madarsa Event 1', isStatic: true },
-    { id: 'static-5', src: '/gallery/event2.jpeg', alt: 'Madarsa Event 2', isStatic: true },
-    { id: 'static-6', src: '/gallery/event3.jpeg', alt: 'Madarsa Event 3', isStatic: true },
-    { id: 'static-7', src: '/gallery/event 4.jpeg', alt: 'Madarsa Event 4', isStatic: true },
-    { id: 'static-8', src: '/gallery/event 5.jpeg', alt: 'Madarsa Event 5', isStatic: true },
-    { id: 'static-9', src: '/gallery/event 6.jpeg', alt: 'Madarsa Event 6', isStatic: true },
-    { id: 'static-10', src: '/gallery/Exam Class Diniyat awwal 2.jpeg', alt: 'Exam Class Diniyat Awwal 2', isStatic: true },
-    { id: 'static-11', src: '/gallery/Exam Class Diniyat Duwwam 2.jpeg', alt: 'Exam Class Diniyat Duwwam 2', isStatic: true },
-    { id: 'static-12', src: '/gallery/exam class hifz 2.jpeg', alt: 'Exam Class Hifz 2', isStatic: true },
-];
-
-const PLACEHOLDER_VIDEOS = [
-    { id: 'sample-1', title: 'Quran Recitation Sample 1', src: null, isStatic: true },
-    { id: 'sample-2', title: 'Quran Recitation Sample 2', src: null, isStatic: true },
-    { id: 'sample-3', title: 'Quran Recitation Sample 3', src: null, isStatic: true },
-];
-
 const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50 MB
+
+const CardAdminControl = ({ session, item, selectionMode, isSelected, onToggleSelect, onRequestDelete, isVideo = false }) => {
+    if (!session) return null;
+    const label = item.title || item.alt;
+
+    if (selectionMode) {
+        return (
+            <button
+                type="button"
+                aria-label={isSelected ? `Deselect ${label}` : `Select ${label}`}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleSelect(item.id);
+                }}
+                style={{
+                    position: 'absolute',
+                    top: '10px',
+                    left: '10px',
+                    backgroundColor: isSelected ? 'var(--color-secondary)' : 'rgba(0,0,0,0.65)',
+                    color: '#fff',
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    zIndex: 5,
+                }}
+            >
+                {isSelected ? <CheckSquare size={18} /> : <Square size={18} />}
+            </button>
+        );
+    }
+
+    return (
+        <button
+            type="button"
+            aria-label={`Delete ${label}`}
+            onClick={(e) => onRequestDelete(e, item)}
+            style={{
+                position: 'absolute',
+                top: '10px',
+                left: '10px',
+                backgroundColor: isVideo ? 'rgba(185, 28, 28, 0.9)' : 'rgba(185, 28, 28, 0.88)',
+                color: '#fff',
+                width: '32px',
+                height: '32px',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                zIndex: 4,
+            }}
+        >
+            <Trash2 size={15} />
+        </button>
+    );
+};
 
 const Gallery = () => {
     const [remoteItems, setRemoteItems] = useState([]);
@@ -63,6 +103,12 @@ const Gallery = () => {
     const [uploadFile, setUploadFile] = useState(null);
     const [uploading, setUploading] = useState(false);
     const [uploadStatus, setUploadStatus] = useState({ type: '', message: '' });
+
+    // Multi-select & confirmation dialog state
+    const [selectionMode, setSelectionMode] = useState(false);
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [confirmDialog, setConfirmDialog] = useState(null);
+    const [confirmBusy, setConfirmBusy] = useState(false);
 
     const fetchRemoteGallery = useCallback(async () => {
         if (!isSupabaseConfigured || !supabase) return;
@@ -95,28 +141,27 @@ const Gallery = () => {
         };
     }, [fetchRemoteGallery]);
 
-    const uploadedPhotos = remoteItems
+    const allPhotos = remoteItems
         .filter((item) => item.type === 'photo')
         .map((item) => ({
             id: item.id,
             src: item.file_url,
             alt: item.title,
+            title: item.title,
             storagePath: item.storage_path,
-            isStatic: false,
         }));
 
-    const uploadedVideos = remoteItems
+    const allVideos = remoteItems
         .filter((item) => item.type === 'video')
         .map((item) => ({
             id: item.id,
             title: item.title,
             src: item.file_url,
             storagePath: item.storage_path,
-            isStatic: false,
         }));
 
-    const allPhotos = [...uploadedPhotos, ...STATIC_PHOTOS];
-    const allVideos = uploadedVideos.length > 0 ? [...uploadedVideos, ...PLACEHOLDER_VIDEOS] : PLACEHOLDER_VIDEOS;
+    const selectableItems = [...allPhotos, ...allVideos];
+    const allSelected = selectableItems.length > 0 && selectedIds.length === selectableItems.length;
     const activePhoto = selectedPhotoIndex !== null ? allPhotos[selectedPhotoIndex] : null;
 
     const showPrev = (e) => {
@@ -130,12 +175,13 @@ const Gallery = () => {
     };
 
     useEffect(() => {
-        if (selectedPhotoIndex === null && selectedVideo === null && !showLoginModal) return;
+        if (selectedPhotoIndex === null && selectedVideo === null && !showLoginModal && !confirmDialog) return;
         const onKeyDown = (e) => {
             if (e.key === 'Escape') {
                 setSelectedPhotoIndex(null);
                 setSelectedVideo(null);
                 setShowLoginModal(false);
+                if (!confirmBusy) setConfirmDialog(null);
             } else if (selectedPhotoIndex !== null && e.key === 'ArrowLeft') {
                 setSelectedPhotoIndex((prev) => (prev === 0 ? allPhotos.length - 1 : prev - 1));
             } else if (selectedPhotoIndex !== null && e.key === 'ArrowRight') {
@@ -144,7 +190,7 @@ const Gallery = () => {
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [selectedPhotoIndex, selectedVideo, showLoginModal, allPhotos.length]);
+    }, [selectedPhotoIndex, selectedVideo, showLoginModal, confirmDialog, confirmBusy, allPhotos.length]);
 
     const handleAdminButtonClick = () => {
         if (session) {
@@ -176,10 +222,115 @@ const Gallery = () => {
         setShowUploadPanel(true);
     };
 
+    const requestSignOut = () => {
+        setConfirmDialog({
+            type: 'signout',
+            title: 'Confirm Sign Out',
+            label: 'Admin session',
+            confirmLabel: 'Yes, Sign Out',
+            busyLabel: 'Signing Out...',
+        });
+    };
+
     const handleSignOut = async () => {
         if (!supabase) return;
+        setConfirmBusy(true);
         await supabase.auth.signOut();
+        setConfirmBusy(false);
         setShowUploadPanel(false);
+        setSelectionMode(false);
+        setSelectedIds([]);
+        setConfirmDialog(null);
+    };
+
+    const toggleSelectionMode = () => {
+        setSelectionMode((prev) => {
+            if (prev) setSelectedIds([]);
+            return !prev;
+        });
+    };
+
+    const toggleItemSelection = (id) => {
+        setSelectedIds((prev) =>
+            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+        );
+    };
+
+    const handleToggleSelectAll = () => {
+        if (allSelected) {
+            setSelectedIds([]);
+        } else {
+            setSelectedIds(selectableItems.map((item) => item.id));
+        }
+    };
+
+    const requestSingleDelete = (e, item) => {
+        e.stopPropagation();
+        if (!session) return;
+        setConfirmDialog({
+            type: 'delete',
+            items: [item],
+            title: 'Confirm Delete',
+            label: `"${item.title || item.alt}"`,
+            confirmLabel: 'Yes, Delete',
+            busyLabel: 'Deleting...',
+        });
+    };
+
+    const requestBulkDelete = () => {
+        if (!session || selectedIds.length === 0) return;
+        const itemsToDelete = selectableItems.filter((item) => selectedIds.includes(item.id));
+        setConfirmDialog({
+            type: 'delete',
+            items: itemsToDelete,
+            title: 'Confirm Delete',
+            label: `${itemsToDelete.length} selected ${itemsToDelete.length === 1 ? 'item' : 'items'}`,
+            confirmLabel: 'Yes, Delete',
+            busyLabel: 'Deleting...',
+        });
+    };
+
+    const handleConfirmAction = async () => {
+        if (!confirmDialog) return;
+        if (confirmDialog.type === 'signout') {
+            await handleSignOut();
+            return;
+        }
+        if (!supabase || !session || !confirmDialog.items?.length) return;
+        setConfirmBusy(true);
+
+        const ids = confirmDialog.items.map((item) => item.id);
+        const paths = confirmDialog.items
+            .map((item) => item.storagePath)
+            .filter(Boolean);
+
+        const { error: dbErr } = await supabase
+            .from('gallery_items')
+            .delete()
+            .in('id', ids);
+
+        if (dbErr) {
+            setConfirmBusy(false);
+            setConfirmDialog(null);
+            setUploadStatus({ type: 'error', message: dbErr.message });
+            return;
+        }
+
+        if (paths.length > 0) {
+            await supabase.storage.from(GALLERY_BUCKET).remove(paths);
+        }
+
+        setConfirmBusy(false);
+        setConfirmDialog(null);
+        setSelectedIds((prev) => prev.filter((id) => !ids.includes(id)));
+        if (ids.length === selectableItems.length) {
+            setSelectionMode(false);
+        }
+        setUploadStatus({
+            type: 'success',
+            message: `Deleted ${ids.length} ${ids.length === 1 ? 'item' : 'items'} successfully.`,
+        });
+        await fetchRemoteGallery();
     };
 
     const handleUploadSubmit = async (e) => {
@@ -245,22 +396,6 @@ const Gallery = () => {
         await fetchRemoteGallery();
     };
 
-    const handleDeleteItem = async (e, item) => {
-        e.stopPropagation();
-        if (!supabase || !session || item.isStatic) return;
-
-        const { error: dbErr } = await supabase.from('gallery_items').delete().eq('id', item.id);
-        if (dbErr) {
-            setUploadStatus({ type: 'error', message: dbErr.message });
-            return;
-        }
-
-        if (item.storagePath) {
-            await supabase.storage.from(GALLERY_BUCKET).remove([item.storagePath]);
-        }
-        await fetchRemoteGallery();
-    };
-
     return (
         <section className="section" style={{ backgroundColor: 'var(--color-background)', perspective: '1200px' }}>
             <div className="container">
@@ -272,7 +407,7 @@ const Gallery = () => {
                             alignItems: 'center',
                             flexWrap: 'wrap',
                             gap: '16px',
-                            marginBottom: '34px',
+                            marginBottom: '24px',
                         }}
                     >
                         <h2 style={{ fontSize: '2.5rem', margin: 0 }}>Gallery</h2>
@@ -300,11 +435,34 @@ const Gallery = () => {
                                 {session ? (showUploadPanel ? 'Hide Uploader' : 'Upload Photo / Video') : 'Admin Upload'}
                             </motion.button>
 
+                            {session && selectableItems.length > 0 && (
+                                <motion.button
+                                    whileHover={{ scale: 1.04 }}
+                                    whileTap={{ scale: 0.96 }}
+                                    onClick={toggleSelectionMode}
+                                    style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '7px',
+                                        backgroundColor: selectionMode ? 'var(--color-secondary)' : '#fff',
+                                        color: selectionMode ? '#fff' : '#333',
+                                        border: selectionMode ? '1px solid var(--color-secondary)' : '1px solid #d1d5db',
+                                        padding: '10px 16px',
+                                        borderRadius: '50px',
+                                        fontWeight: '600',
+                                        fontSize: '0.88rem',
+                                    }}
+                                >
+                                    <CheckSquare size={16} />
+                                    {selectionMode ? 'Cancel Select' : 'Multi-Select'}
+                                </motion.button>
+                            )}
+
                             {session && (
                                 <motion.button
                                     whileHover={{ scale: 1.04 }}
                                     whileTap={{ scale: 0.96 }}
-                                    onClick={handleSignOut}
+                                    onClick={requestSignOut}
                                     style={{
                                         display: 'inline-flex',
                                         alignItems: 'center',
@@ -324,6 +482,92 @@ const Gallery = () => {
                         </div>
                     </div>
                 </Reveal3D>
+
+                {/* Multi-Select Action Bar */}
+                <AnimatePresence>
+                    {session && selectionMode && selectableItems.length > 0 && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -10 }}
+                            style={{
+                                backgroundColor: '#fff',
+                                border: '1px solid rgba(212, 175, 55, 0.4)',
+                                borderRadius: '14px',
+                                padding: '14px 20px',
+                                marginBottom: '26px',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                flexWrap: 'wrap',
+                                gap: '12px',
+                                boxShadow: '0 8px 22px rgba(26, 77, 46, 0.08)',
+                            }}
+                        >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                                <button
+                                    type="button"
+                                    onClick={handleToggleSelectAll}
+                                    style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        backgroundColor: allSelected ? 'var(--color-primary)' : '#f3f4f6',
+                                        color: allSelected ? '#fff' : '#1f2937',
+                                        padding: '8px 16px',
+                                        borderRadius: '10px',
+                                        fontWeight: '600',
+                                        fontSize: '0.9rem',
+                                    }}
+                                >
+                                    {allSelected ? <CheckSquare size={16} /> : <Square size={16} />}
+                                    {allSelected ? 'Deselect All' : `Select All (${selectableItems.length})`}
+                                </button>
+                                <span style={{ fontSize: '0.9rem', color: 'var(--color-text-light)' }}>
+                                    {selectedIds.length} of {selectableItems.length} items selected (click cards to toggle)
+                                </span>
+                            </div>
+
+                            <button
+                                type="button"
+                                disabled={selectedIds.length === 0}
+                                onClick={requestBulkDelete}
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '7px',
+                                    backgroundColor: selectedIds.length > 0 ? '#dc2626' : '#e5e7eb',
+                                    color: selectedIds.length > 0 ? '#fff' : '#9ca3af',
+                                    padding: '9px 18px',
+                                    borderRadius: '10px',
+                                    fontWeight: '600',
+                                    fontSize: '0.9rem',
+                                    cursor: selectedIds.length > 0 ? 'pointer' : 'not-allowed',
+                                }}
+                            >
+                                <Trash2 size={16} />
+                                Delete Selected ({selectedIds.length})
+                            </button>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                {/* Status message when uploader panel is collapsed */}
+                {!showUploadPanel && uploadStatus.message && (
+                    <p
+                        style={{
+                            marginBottom: '20px',
+                            padding: '10px 16px',
+                            borderRadius: '10px',
+                            backgroundColor: uploadStatus.type === 'error' ? '#fef2f2' : '#f0fdf4',
+                            color: uploadStatus.type === 'error' ? '#b91c1c' : 'var(--color-primary)',
+                            fontSize: '0.92rem',
+                            fontWeight: '500',
+                        }}
+                    >
+                        {uploadStatus.message}
+                    </p>
+                )}
 
                 {/* Admin Upload Panel */}
                 <AnimatePresence>
@@ -465,176 +709,72 @@ const Gallery = () => {
                 <Reveal3D delay={0.05}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
                         <h3 style={{ color: 'var(--color-primary-light)', margin: 0 }}>Photos</h3>
-                        {loadingItems && <span style={{ fontSize: '0.85rem', color: 'var(--color-text-light)' }}>Syncing live gallery...</span>}
+                        {loadingItems && <span style={{ fontSize: '0.85rem', color: 'var(--color-text-light)' }}>Loading gallery...</span>}
                     </div>
                 </Reveal3D>
-                <div
-                    style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))',
-                        gap: '22px',
-                        marginBottom: '60px',
-                    }}
-                >
-                    {allPhotos.map((photo, index) => (
-                        <Reveal3D key={photo.id} delay={(index % 4) * 0.06}>
-                            <TiltCard3D
-                                maxTilt={10}
-                                scaleOnHover={1.03}
-                                onClick={() => setSelectedPhotoIndex(index)}
-                                className="gallery-item"
-                                style={{
-                                    aspectRatio: '16/9',
-                                    backgroundColor: '#ddd',
-                                    borderRadius: '14px',
-                                    overflow: 'hidden',
-                                    cursor: 'pointer',
-                                    boxShadow: '0 14px 30px rgba(0,0,0,0.1)',
-                                    border: '1px solid rgba(212, 175, 55, 0.25)',
-                                }}
-                            >
-                                <img
-                                    src={photo.src}
-                                    alt={photo.alt}
-                                    loading="lazy"
-                                    style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.45s ease' }}
-                                    className="gallery-img"
-                                />
-                                {session && !photo.isStatic && (
-                                    <button
-                                        type="button"
-                                        aria-label={`Delete ${photo.alt}`}
-                                        onClick={(e) => handleDeleteItem(e, photo)}
+                {allPhotos.length === 0 && !loadingItems ? (
+                    <p style={{ color: 'var(--color-text-light)', marginBottom: '50px' }}>
+                        No photos in the gallery yet. Sign in with Admin Upload to add photos.
+                    </p>
+                ) : (
+                    <div
+                        style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))',
+                            gap: '22px',
+                            marginBottom: '60px',
+                        }}
+                    >
+                        {allPhotos.map((photo, index) => {
+                            const isSelected = selectedIds.includes(photo.id);
+                            return (
+                                <Reveal3D key={photo.id} delay={(index % 4) * 0.06}>
+                                    <TiltCard3D
+                                        maxTilt={10}
+                                        scaleOnHover={1.03}
+                                        onClick={() => {
+                                            if (selectionMode) {
+                                                toggleItemSelection(photo.id);
+                                            } else {
+                                                setSelectedPhotoIndex(index);
+                                            }
+                                        }}
+                                        className="gallery-item"
                                         style={{
-                                            position: 'absolute',
-                                            top: '10px',
-                                            left: '10px',
-                                            backgroundColor: 'rgba(185, 28, 28, 0.88)',
-                                            color: '#fff',
-                                            width: '32px',
-                                            height: '32px',
-                                            borderRadius: '50%',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            zIndex: 4,
+                                            aspectRatio: '16/9',
+                                            backgroundColor: '#ddd',
+                                            borderRadius: '14px',
+                                            overflow: 'hidden',
+                                            cursor: 'pointer',
+                                            boxShadow: isSelected
+                                                ? '0 0 0 3px var(--color-secondary), 0 14px 30px rgba(212, 175, 55, 0.35)'
+                                                : '0 14px 30px rgba(0,0,0,0.1)',
+                                            border: isSelected
+                                                ? '2px solid var(--color-secondary)'
+                                                : '1px solid rgba(212, 175, 55, 0.25)',
                                         }}
                                     >
-                                        <Trash2 size={15} />
-                                    </button>
-                                )}
-                                <div
-                                    style={{
-                                        position: 'absolute',
-                                        top: '10px',
-                                        right: '10px',
-                                        background: 'rgba(26, 77, 46, 0.78)',
-                                        color: '#fff',
-                                        width: '32px',
-                                        height: '32px',
-                                        borderRadius: '50%',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        opacity: 0,
-                                        transition: 'opacity 0.3s ease',
-                                        zIndex: 2,
-                                    }}
-                                    className="zoom-badge"
-                                >
-                                    <Maximize2 size={15} />
-                                </div>
-                                <div
-                                    style={{
-                                        position: 'absolute',
-                                        bottom: 0,
-                                        left: 0,
-                                        right: 0,
-                                        background: 'linear-gradient(transparent, rgba(0,0,0,0.78))',
-                                        color: '#fff',
-                                        padding: '22px 12px 10px',
-                                        fontSize: '0.85rem',
-                                        fontWeight: '500',
-                                        transform: 'translateY(100%)',
-                                        transition: 'transform 0.3s ease',
-                                        zIndex: 2,
-                                    }}
-                                    className="caption"
-                                >
-                                    {photo.alt}
-                                </div>
-                            </TiltCard3D>
-                        </Reveal3D>
-                    ))}
-                </div>
-
-                {/* Videos */}
-                <Reveal3D>
-                    <h3 style={{ marginBottom: '20px', color: 'var(--color-primary-light)' }}>Videos</h3>
-                </Reveal3D>
-                <div
-                    style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-                        gap: '28px',
-                    }}
-                >
-                    {allVideos.map((vid, idx) => (
-                        <Reveal3D key={vid.id} delay={idx * 0.08}>
-                            <TiltCard3D
-                                maxTilt={8}
-                                scaleOnHover={1.03}
-                                onClick={() => setSelectedVideo(vid)}
-                                style={{
-                                    backgroundColor: '#fff',
-                                    padding: '16px',
-                                    borderRadius: '14px',
-                                    boxShadow: '0 12px 28px rgba(0,0,0,0.07)',
-                                    cursor: 'pointer',
-                                    border: '1px solid rgba(212, 175, 55, 0.2)',
-                                }}
-                            >
-                                <div
-                                    style={{
-                                        aspectRatio: '16/9',
-                                        background: 'linear-gradient(135deg, #1A4D2E, #0F2E1B)',
-                                        borderRadius: '10px',
-                                        marginBottom: '12px',
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        gap: '10px',
-                                        color: '#fff',
-                                        position: 'relative',
-                                        overflow: 'hidden',
-                                    }}
-                                >
-                                    {vid.src && (
-                                        <video
-                                            src={vid.src}
-                                            muted
-                                            preload="metadata"
-                                            style={{
-                                                position: 'absolute',
-                                                inset: 0,
-                                                width: '100%',
-                                                height: '100%',
-                                                objectFit: 'cover',
-                                                opacity: 0.45,
-                                            }}
+                                        <img
+                                            src={photo.src}
+                                            alt={photo.alt}
+                                            loading="lazy"
+                                            style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.45s ease' }}
+                                            className="gallery-img"
                                         />
-                                    )}
-                                    {session && !vid.isStatic && (
-                                        <button
-                                            type="button"
-                                            aria-label={`Delete ${vid.title}`}
-                                            onClick={(e) => handleDeleteItem(e, vid)}
+                                        <CardAdminControl
+                                            session={session}
+                                            item={photo}
+                                            selectionMode={selectionMode}
+                                            isSelected={isSelected}
+                                            onToggleSelect={toggleItemSelection}
+                                            onRequestDelete={requestSingleDelete}
+                                        />
+                                        <div
                                             style={{
                                                 position: 'absolute',
                                                 top: '10px',
-                                                left: '10px',
-                                                backgroundColor: 'rgba(185, 28, 28, 0.9)',
+                                                right: '10px',
+                                                background: 'rgba(26, 77, 46, 0.78)',
                                                 color: '#fff',
                                                 width: '32px',
                                                 height: '32px',
@@ -642,38 +782,257 @@ const Gallery = () => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                zIndex: 4,
+                                                opacity: 0,
+                                                transition: 'opacity 0.3s ease',
+                                                zIndex: 2,
                                             }}
+                                            className="zoom-badge"
                                         >
-                                            <Trash2 size={15} />
-                                        </button>
-                                    )}
-                                    <div
+                                            <Maximize2 size={15} />
+                                        </div>
+                                        <div
+                                            style={{
+                                                position: 'absolute',
+                                                bottom: 0,
+                                                left: 0,
+                                                right: 0,
+                                                background: 'linear-gradient(transparent, rgba(0,0,0,0.78))',
+                                                color: '#fff',
+                                                padding: '22px 12px 10px',
+                                                fontSize: '0.85rem',
+                                                fontWeight: '500',
+                                                transform: 'translateY(100%)',
+                                                transition: 'transform 0.3s ease',
+                                                zIndex: 2,
+                                            }}
+                                            className="caption"
+                                        >
+                                            {photo.alt}
+                                        </div>
+                                    </TiltCard3D>
+                                </Reveal3D>
+                            );
+                        })}
+                    </div>
+                )}
+
+                {/* Videos */}
+                <Reveal3D>
+                    <h3 style={{ marginBottom: '20px', color: 'var(--color-primary-light)' }}>Videos</h3>
+                </Reveal3D>
+                {allVideos.length === 0 && !loadingItems ? (
+                    <p style={{ color: 'var(--color-text-light)' }}>
+                        No videos uploaded yet. Sign in with Admin Upload to publish videos.
+                    </p>
+                ) : (
+                    <div
+                        style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                            gap: '28px',
+                        }}
+                    >
+                        {allVideos.map((vid, idx) => {
+                            const isSelected = selectedIds.includes(vid.id);
+                            return (
+                                <Reveal3D key={vid.id} delay={idx * 0.08}>
+                                    <TiltCard3D
+                                        maxTilt={8}
+                                        scaleOnHover={1.03}
+                                        onClick={() => {
+                                            if (selectionMode) {
+                                                toggleItemSelection(vid.id);
+                                            } else {
+                                                setSelectedVideo(vid);
+                                            }
+                                        }}
                                         style={{
-                                            width: '52px',
-                                            height: '52px',
-                                            borderRadius: '50%',
-                                            backgroundColor: 'var(--color-secondary)',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            boxShadow: '0 6px 20px rgba(212, 175, 55, 0.45)',
-                                            position: 'relative',
-                                            zIndex: 2,
+                                            backgroundColor: '#fff',
+                                            padding: '16px',
+                                            borderRadius: '14px',
+                                            boxShadow: isSelected
+                                                ? '0 0 0 3px var(--color-secondary), 0 14px 30px rgba(212, 175, 55, 0.3)'
+                                                : '0 12px 28px rgba(0,0,0,0.07)',
+                                            cursor: 'pointer',
+                                            border: isSelected
+                                                ? '2px solid var(--color-secondary)'
+                                                : '1px solid rgba(212, 175, 55, 0.2)',
                                         }}
                                     >
-                                        <Play size={22} fill="#fff" color="#fff" />
-                                    </div>
-                                    <span style={{ fontSize: '0.85rem', opacity: 0.9, position: 'relative', zIndex: 2 }}>
-                                        {vid.src ? 'Watch Video' : 'Play Video'}
-                                    </span>
-                                </div>
-                                <h4 style={{ fontSize: '1.05rem', transform: 'translateZ(15px)' }}>{vid.title}</h4>
-                            </TiltCard3D>
-                        </Reveal3D>
-                    ))}
-                </div>
+                                        <div
+                                            style={{
+                                                aspectRatio: '16/9',
+                                                background: 'linear-gradient(135deg, #1A4D2E, #0F2E1B)',
+                                                borderRadius: '10px',
+                                                marginBottom: '12px',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                gap: '10px',
+                                                color: '#fff',
+                                                position: 'relative',
+                                                overflow: 'hidden',
+                                            }}
+                                        >
+                                            <video
+                                                src={vid.src}
+                                                muted
+                                                preload="metadata"
+                                                style={{
+                                                    position: 'absolute',
+                                                    inset: 0,
+                                                    width: '100%',
+                                                    height: '100%',
+                                                    objectFit: 'cover',
+                                                    opacity: 0.45,
+                                                }}
+                                            />
+                                            <CardAdminControl
+                                                session={session}
+                                                item={vid}
+                                                selectionMode={selectionMode}
+                                                isSelected={isSelected}
+                                                onToggleSelect={toggleItemSelection}
+                                                onRequestDelete={requestSingleDelete}
+                                                isVideo
+                                            />
+                                            <div
+                                                style={{
+                                                    width: '52px',
+                                                    height: '52px',
+                                                    borderRadius: '50%',
+                                                    backgroundColor: 'var(--color-secondary)',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    boxShadow: '0 6px 20px rgba(212, 175, 55, 0.45)',
+                                                    position: 'relative',
+                                                    zIndex: 2,
+                                                }}
+                                            >
+                                                <Play size={22} fill="#fff" color="#fff" />
+                                            </div>
+                                            <span style={{ fontSize: '0.85rem', opacity: 0.9, position: 'relative', zIndex: 2 }}>
+                                                Watch Video
+                                            </span>
+                                        </div>
+                                        <h4 style={{ fontSize: '1.05rem', transform: 'translateZ(15px)' }}>{vid.title}</h4>
+                                    </TiltCard3D>
+                                </Reveal3D>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
+
+            {/* Confirmation Modal (Delete & Sign Out) */}
+            <AnimatePresence>
+                {confirmDialog && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => !confirmBusy && setConfirmDialog(null)}
+                        style={{
+                            position: 'fixed',
+                            inset: 0,
+                            backgroundColor: 'rgba(10, 20, 14, 0.85)',
+                            backdropFilter: 'blur(8px)',
+                            zIndex: 2100,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '20px',
+                        }}
+                    >
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.88, rotateX: 12 }}
+                            animate={{ opacity: 1, scale: 1, rotateX: 0 }}
+                            exit={{ opacity: 0, scale: 0.9 }}
+                            transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                            onClick={(e) => e.stopPropagation()}
+                            style={{
+                                backgroundColor: '#fff',
+                                borderRadius: '18px',
+                                padding: '30px',
+                                maxWidth: '430px',
+                                width: '100%',
+                                textAlign: 'center',
+                                position: 'relative',
+                                boxShadow: '0 25px 60px rgba(0,0,0,0.35)',
+                            }}
+                        >
+                            <div
+                                style={{
+                                    width: '54px',
+                                    height: '54px',
+                                    borderRadius: '50%',
+                                    backgroundColor: confirmDialog.type === 'delete' ? '#fef2f2' : 'rgba(26, 77, 46, 0.1)',
+                                    color: confirmDialog.type === 'delete' ? '#dc2626' : 'var(--color-primary)',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    margin: '0 auto 14px',
+                                }}
+                            >
+                                {confirmDialog.type === 'delete' ? <AlertTriangle size={26} /> : <LogOut size={24} />}
+                            </div>
+                            <h3 style={{ fontSize: '1.4rem', marginBottom: '10px', color: '#111827' }}>
+                                {confirmDialog.title}
+                            </h3>
+                            <p style={{ color: 'var(--color-text-light)', marginBottom: '24px', lineHeight: 1.55 }}>
+                                {confirmDialog.type === 'delete' ? (
+                                    <>Are you sure you want to delete <strong>{confirmDialog.label}</strong>? This will permanently remove it from the live gallery.</>
+                                ) : (
+                                    'Are you sure you want to sign out of the Admin Upload session?'
+                                )}
+                            </p>
+                            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+                                <button
+                                    type="button"
+                                    disabled={confirmBusy}
+                                    onClick={() => setConfirmDialog(null)}
+                                    style={{
+                                        backgroundColor: '#f3f4f6',
+                                        color: '#374151',
+                                        padding: '11px 22px',
+                                        borderRadius: '50px',
+                                        fontWeight: '600',
+                                    }}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={confirmBusy}
+                                    onClick={handleConfirmAction}
+                                    style={{
+                                        backgroundColor: confirmDialog.type === 'delete' ? '#dc2626' : 'var(--color-primary)',
+                                        color: '#fff',
+                                        padding: '11px 24px',
+                                        borderRadius: '50px',
+                                        fontWeight: '600',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        opacity: confirmBusy ? 0.75 : 1,
+                                    }}
+                                >
+                                    {confirmBusy ? (
+                                        <Loader2 size={16} className="spin-icon" />
+                                    ) : confirmDialog.type === 'delete' ? (
+                                        <Trash2 size={16} />
+                                    ) : (
+                                        <LogOut size={16} />
+                                    )}
+                                    {confirmBusy ? confirmDialog.busyLabel : confirmDialog.confirmLabel}
+                                </button>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {/* 3D Photo Lightbox Modal */}
             <AnimatePresence>
@@ -818,7 +1177,7 @@ const Gallery = () => {
                                 backgroundColor: '#fff',
                                 borderRadius: '18px',
                                 padding: '28px',
-                                maxWidth: selectedVideo.src ? '820px' : '460px',
+                                maxWidth: '820px',
                                 width: '100%',
                                 textAlign: 'center',
                                 position: 'relative',
@@ -845,37 +1204,17 @@ const Gallery = () => {
                                 <X size={18} />
                             </button>
                             <h3 style={{ marginBottom: '16px', fontSize: '1.5rem' }}>{selectedVideo.title}</h3>
-                            {selectedVideo.src ? (
-                                <video
-                                    src={selectedVideo.src}
-                                    controls
-                                    autoPlay
-                                    style={{
-                                        width: '100%',
-                                        maxHeight: '70vh',
-                                        borderRadius: '12px',
-                                        backgroundColor: '#000',
-                                    }}
-                                />
-                            ) : (
-                                <>
-                                    <p style={{ color: 'var(--color-text-light)', marginBottom: '20px' }}>
-                                        Upload a real video using Admin Upload, and it will play directly here!
-                                    </p>
-                                    <button
-                                        onClick={() => setSelectedVideo(null)}
-                                        style={{
-                                            backgroundColor: 'var(--color-primary)',
-                                            color: '#fff',
-                                            padding: '10px 26px',
-                                            borderRadius: '50px',
-                                            fontWeight: '600',
-                                        }}
-                                    >
-                                        Close
-                                    </button>
-                                </>
-                            )}
+                            <video
+                                src={selectedVideo.src}
+                                controls
+                                autoPlay
+                                style={{
+                                    width: '100%',
+                                    maxHeight: '70vh',
+                                    borderRadius: '12px',
+                                    backgroundColor: '#000',
+                                }}
+                            />
                         </motion.div>
                     </motion.div>
                 )}
@@ -924,7 +1263,7 @@ const Gallery = () => {
                                     position: 'absolute',
                                     top: '14px',
                                     right: '14px',
-                                    backgroundColor: '#f3f3f3',
+                                    backgroundColor: '#f3f4f6',
                                     color: '#333',
                                     width: '34px',
                                     height: '34px',

@@ -12,6 +12,9 @@ create table if not exists public.gallery_items (
 
 alter table public.gallery_items enable row level security;
 
+grant select on public.gallery_items to anon, authenticated;
+grant insert, delete on public.gallery_items to authenticated;
+
 drop policy if exists "Public read gallery items" on public.gallery_items;
 create policy "Public read gallery items"
     on public.gallery_items
