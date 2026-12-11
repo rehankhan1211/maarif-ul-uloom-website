@@ -51,18 +51,68 @@ const Footer = () => {
                         {/* Contact Info */}
                         <div>
                             <h3 style={{ fontSize: '1.5rem', marginBottom: '20px', color: 'var(--color-secondary)' }}>Contact Us</h3>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                                    <MapPin size={18} color="var(--color-secondary)" />
-                                    <span>[Add Address Here]</span>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontSize: '0.95rem' }}>
+                                {/* Leadership Contacts */}
+                                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                                    <Phone size={18} color="var(--color-secondary)" style={{ marginTop: '3px', flexShrink: 0 }} />
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                        <div>
+                                            <div style={{ fontWeight: '600', color: '#fff' }}>
+                                                Maolana Syed Younus Sahab Bukhari Ishaati
+                                            </div>
+                                            <div style={{ fontSize: '0.84rem', color: '#aaa', marginBottom: '4px' }}>
+                                                Founder and President of Madani Education and Social Welfare Society
+                                            </div>
+                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                                <a href="tel:+919767466467" style={{ color: 'var(--color-secondary-light)' }}>+91 97674 66467</a>
+                                                <span style={{ color: '#666' }}>/</span>
+                                                <a href="tel:+918484844467" style={{ color: 'var(--color-secondary-light)' }}>+91 84848 44467</a>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div style={{ fontWeight: '600', color: '#fff' }}>
+                                                Mufti Syed Fazl e Mateen Bukhari Qasmi
+                                            </div>
+                                            <div style={{ fontSize: '0.84rem', color: '#aaa', marginBottom: '4px' }}>
+                                                Vice President of Madani Education and Social Welfare Society
+                                            </div>
+                                            <a href="tel:+917350747743" style={{ color: 'var(--color-secondary-light)' }}>+91 73507 47743</a>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                                    <Phone size={18} color="var(--color-secondary)" />
-                                    <span>[Add Contact Number]</span>
+
+                                {/* Emails */}
+                                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                                    <Mail size={18} color="var(--color-secondary)" style={{ marginTop: '3px', flexShrink: 0 }} />
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                        <a href="mailto:madaniedusociety@gmail.com" style={{ color: '#e5e7eb' }}>
+                                            madaniedusociety@gmail.com
+                                        </a>
+                                        <a href="mailto:jimumspusad@gmail.com" style={{ color: '#e5e7eb' }}>
+                                            jimumspusad@gmail.com
+                                        </a>
+                                    </div>
                                 </div>
+
+                                {/* Location */}
                                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                                    <Mail size={18} color="var(--color-secondary)" />
-                                    <span>[Add Email Address]</span>
+                                    <MapPin size={18} color="var(--color-secondary)" style={{ flexShrink: 0 }} />
+                                    <a
+                                        href="https://maps.app.goo.gl/pCSWm6eQ1R9kjBf2A?g_st=aw"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '6px',
+                                            color: 'var(--color-secondary-light)',
+                                            fontWeight: '500',
+                                        }}
+                                    >
+                                        <span>View Location on Google Maps</span>
+                                        <ExternalLink size={14} />
+                                    </a>
                                 </div>
                             </div>
                         </div>
