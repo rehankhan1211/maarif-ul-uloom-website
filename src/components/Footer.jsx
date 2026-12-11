@@ -153,24 +153,76 @@ const Footer = () => {
                     </div>
                 </Reveal3D>
 
-                <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '20px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px' }}>
-                    <p style={{ fontSize: '0.9rem', color: '#888' }}>© Ma'arif Ul Uloom. All Rights Reserved.</p>
+                <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+                    <p style={{ fontSize: '0.88rem', color: '#888' }}>© Ma'arif Ul Uloom. All Rights Reserved.</p>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                        <div style={{ textAlign: 'right', fontSize: '0.85rem', color: '#888', display: 'flex', flexDirection: 'column' }}>
-                            <span>Designed &amp; Developed by <strong style={{ color: '#fff' }}>Rehan Khan</strong></span>
-                            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                                <a href="tel:+919689096165" style={{ color: 'var(--color-primary-light)' }}>+91 9689096165</a>
-                                <span>|</span>
-                                <a href="mailto:rehankhan121102@gmail.com" style={{ color: 'var(--color-primary-light)' }}>Email</a>
-                            </div>
-                        </div>
+                    <div
+                        style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '12px',
+                            backgroundColor: 'rgba(255,255,255,0.05)',
+                            border: '1px solid rgba(212, 175, 55, 0.25)',
+                            borderRadius: '50px',
+                            padding: '6px 14px 6px 6px',
+                        }}
+                    >
                         <motion.div
-                            whileHover={{ scale: 1.12, rotate: 4 }}
-                            style={{ width: '45px', height: '45px', borderRadius: '50%', overflow: 'hidden', border: '2px solid #333' }}
+                            whileHover={{ scale: 1.1, rotate: 4 }}
+                            style={{
+                                width: '36px',
+                                height: '36px',
+                                borderRadius: '50%',
+                                overflow: 'hidden',
+                                border: '1.5px solid var(--color-secondary)',
+                                flexShrink: 0,
+                            }}
                         >
                             <img src="/team/Developer.jpeg" alt="Rehan Khan" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         </motion.div>
+
+                        <span style={{ fontSize: '0.84rem', color: '#bbb' }}>
+                            Built by <strong style={{ color: '#fff' }}>Rehan Khan</strong>
+                        </span>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <motion.a
+                                href="tel:+919689096165"
+                                title="Call +91 9689096165"
+                                aria-label="Call developer Rehan Khan"
+                                whileHover={{ scale: 1.12, backgroundColor: 'var(--color-secondary)', color: '#fff' }}
+                                style={{
+                                    width: '28px',
+                                    height: '28px',
+                                    borderRadius: '50%',
+                                    backgroundColor: 'rgba(255,255,255,0.1)',
+                                    color: 'var(--color-secondary-light)',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <Phone size={13} />
+                            </motion.a>
+                            <motion.a
+                                href="mailto:rehankhan121102@gmail.com"
+                                title="Email rehankhan121102@gmail.com"
+                                aria-label="Email developer Rehan Khan"
+                                whileHover={{ scale: 1.12, backgroundColor: 'var(--color-secondary)', color: '#fff' }}
+                                style={{
+                                    width: '28px',
+                                    height: '28px',
+                                    borderRadius: '50%',
+                                    backgroundColor: 'rgba(255,255,255,0.1)',
+                                    color: 'var(--color-secondary-light)',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <Mail size={13} />
+                            </motion.a>
+                        </div>
                     </div>
                 </div>
             </div>
