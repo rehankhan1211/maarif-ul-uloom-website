@@ -16,6 +16,7 @@ import {
     CheckSquare,
     Square,
     AlertTriangle,
+    Images,
 } from 'lucide-react';
 import { Reveal3D, TiltCard3D } from './Motion3D';
 import { supabase, isSupabaseConfigured, GALLERY_BUCKET } from '../lib/supabase';
@@ -84,7 +85,9 @@ const Gallery = () => {
     const [remoteItems, setRemoteItems] = useState([]);
     const [loadingItems, setLoadingItems] = useState(false);
 
-    // Lightbox & Video modals
+    // Lightbox, Video & Gallery view modals
+    const [galleryOpen, setGalleryOpen] = useState(false);
+    const [activeTab, setActiveTab] = useState('all');
     const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(null);
     const [selectedVideo, setSelectedVideo] = useState(null);
 
@@ -396,92 +399,260 @@ const Gallery = () => {
         await fetchRemoteGallery();
     };
 
+    const handleCloseGallery = () => {
+        setGalleryOpen(false);
+        setShowUploadPanel(false);
+        setSelectionMode(false);
+        setSelectedIds([]);
+    };
+
     return (
         <section className="section" style={{ backgroundColor: 'var(--color-background)', perspective: '1200px' }}>
             <div className="container">
-                <Reveal3D>
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            flexWrap: 'wrap',
-                            gap: '16px',
-                            marginBottom: '24px',
-                        }}
-                    >
-                        <h2 style={{ fontSize: '2.5rem', margin: 0 }}>Gallery</h2>
-
-                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                {!galleryOpen ? (
+                    <Reveal3D>
+                        <TiltCard3D
+                            maxTilt={6}
+                            scaleOnHover={1.015}
+                            style={{
+                                maxWidth: '720px',
+                                margin: '0 auto',
+                                backgroundColor: '#fff',
+                                borderRadius: '22px',
+                                padding: '48px 32px',
+                                textAlign: 'center',
+                                border: '1px solid rgba(212, 175, 55, 0.3)',
+                                boxShadow: '0 20px 45px rgba(26, 77, 46, 0.08)',
+                            }}
+                        >
+                            <div
+                                style={{
+                                    width: '64px',
+                                    height: '64px',
+                                    borderRadius: '18px',
+                                    backgroundColor: 'rgba(26, 77, 46, 0.08)',
+                                    color: 'var(--color-primary)',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    margin: '0 auto 18px',
+                                    transform: 'translateZ(24px)',
+                                }}
+                            >
+                                <Images size={30} />
+                            </div>
+                            <h2 style={{ fontSize: '2.5rem', marginBottom: '12px', transform: 'translateZ(26px)' }}>
+                                Gallery
+                            </h2>
+                            <p
+                                style={{
+                                    color: 'var(--color-text-light)',
+                                    fontSize: '1.08rem',
+                                    maxWidth: '520px',
+                                    margin: '0 auto 22px',
+                                    transform: 'translateZ(18px)',
+                                }}
+                            >
+                                View photos and videos of madarsa classrooms, events, and Quran recitations.
+                            </p>
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    gap: '10px',
+                                    flexWrap: 'wrap',
+                                    marginBottom: '26px',
+                                    transform: 'translateZ(20px)',
+                                }}
+                            >
+                                <span
+                                    style={{
+                                        padding: '6px 14px',
+                                        borderRadius: '50px',
+                                        backgroundColor: 'var(--color-background)',
+                                        color: 'var(--color-primary)',
+                                        fontSize: '0.88rem',
+                                        fontWeight: '600',
+                                        border: '1px solid rgba(26, 77, 46, 0.14)',
+                                    }}
+                                >
+                                    {loadingItems ? 'Syncing...' : `${allPhotos.length} Photos`}
+                                </span>
+                                <span
+                                    style={{
+                                        padding: '6px 14px',
+                                        borderRadius: '50px',
+                                        backgroundColor: 'var(--color-background)',
+                                        color: 'var(--color-primary)',
+                                        fontSize: '0.88rem',
+                                        fontWeight: '600',
+                                        border: '1px solid rgba(26, 77, 46, 0.14)',
+                                    }}
+                                >
+                                    {loadingItems ? 'Syncing...' : `${allVideos.length} Videos`}
+                                </span>
+                            </div>
                             <motion.button
-                                whileHover={{ scale: 1.04 }}
+                                type="button"
+                                onClick={() => setGalleryOpen(true)}
+                                whileHover={{ scale: 1.05, y: -2, boxShadow: '0 14px 28px rgba(212, 175, 55, 0.4)' }}
                                 whileTap={{ scale: 0.96 }}
-                                onClick={handleAdminButtonClick}
                                 style={{
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    gap: '8px',
-                                    backgroundColor: session ? 'var(--color-primary)' : '#fff',
-                                    color: session ? '#fff' : 'var(--color-primary)',
-                                    border: '1px solid var(--color-primary)',
-                                    padding: '10px 18px',
+                                    gap: '10px',
+                                    backgroundColor: 'var(--color-primary)',
+                                    color: '#fff',
+                                    padding: '15px 34px',
                                     borderRadius: '50px',
+                                    fontSize: '1.05rem',
                                     fontWeight: '600',
-                                    fontSize: '0.9rem',
-                                    boxShadow: '0 4px 12px rgba(26, 77, 46, 0.1)',
+                                    boxShadow: '0 10px 24px rgba(26, 77, 46, 0.25)',
+                                    transform: 'translateZ(28px)',
                                 }}
                             >
-                                {session ? <Upload size={16} /> : <Lock size={16} />}
-                                {session ? (showUploadPanel ? 'Hide Uploader' : 'Upload Photo / Video') : 'Admin Upload'}
+                                <Images size={19} />
+                                Open Gallery
                             </motion.button>
+                        </TiltCard3D>
+                    </Reveal3D>
+                ) : (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                        <div
+                            style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                flexWrap: 'wrap',
+                                gap: '16px',
+                                marginBottom: '20px',
+                            }}
+                        >
+                            <h2 style={{ fontSize: '2.5rem', margin: 0 }}>Gallery</h2>
 
-                            {session && selectableItems.length > 0 && (
+                            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                                 <motion.button
                                     whileHover={{ scale: 1.04 }}
                                     whileTap={{ scale: 0.96 }}
-                                    onClick={toggleSelectionMode}
+                                    onClick={handleAdminButtonClick}
                                     style={{
                                         display: 'inline-flex',
                                         alignItems: 'center',
-                                        gap: '7px',
-                                        backgroundColor: selectionMode ? 'var(--color-secondary)' : '#fff',
-                                        color: selectionMode ? '#fff' : '#333',
-                                        border: selectionMode ? '1px solid var(--color-secondary)' : '1px solid #d1d5db',
-                                        padding: '10px 16px',
+                                        gap: '8px',
+                                        backgroundColor: session ? 'var(--color-primary)' : '#fff',
+                                        color: session ? '#fff' : 'var(--color-primary)',
+                                        border: '1px solid var(--color-primary)',
+                                        padding: '10px 18px',
                                         borderRadius: '50px',
                                         fontWeight: '600',
-                                        fontSize: '0.88rem',
+                                        fontSize: '0.9rem',
+                                        boxShadow: '0 4px 12px rgba(26, 77, 46, 0.1)',
                                     }}
                                 >
-                                    <CheckSquare size={16} />
-                                    {selectionMode ? 'Cancel Select' : 'Multi-Select'}
+                                    {session ? <Upload size={16} /> : <Lock size={16} />}
+                                    {session ? (showUploadPanel ? 'Hide Uploader' : 'Upload Photo / Video') : 'Admin Upload'}
                                 </motion.button>
-                            )}
 
-                            {session && (
+                                {session && selectableItems.length > 0 && (
+                                    <motion.button
+                                        whileHover={{ scale: 1.04 }}
+                                        whileTap={{ scale: 0.96 }}
+                                        onClick={toggleSelectionMode}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '7px',
+                                            backgroundColor: selectionMode ? 'var(--color-secondary)' : '#fff',
+                                            color: selectionMode ? '#fff' : '#333',
+                                            border: selectionMode ? '1px solid var(--color-secondary)' : '1px solid #d1d5db',
+                                            padding: '10px 16px',
+                                            borderRadius: '50px',
+                                            fontWeight: '600',
+                                            fontSize: '0.88rem',
+                                        }}
+                                    >
+                                        <CheckSquare size={16} />
+                                        {selectionMode ? 'Cancel Select' : 'Multi-Select'}
+                                    </motion.button>
+                                )}
+
+                                {session && (
+                                    <motion.button
+                                        whileHover={{ scale: 1.04 }}
+                                        whileTap={{ scale: 0.96 }}
+                                        onClick={requestSignOut}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '6px',
+                                            backgroundColor: '#eee',
+                                            color: '#333',
+                                            padding: '10px 16px',
+                                            borderRadius: '50px',
+                                            fontWeight: '600',
+                                            fontSize: '0.88rem',
+                                        }}
+                                    >
+                                        <LogOut size={15} />
+                                        Sign Out
+                                    </motion.button>
+                                )}
+
                                 <motion.button
                                     whileHover={{ scale: 1.04 }}
                                     whileTap={{ scale: 0.96 }}
-                                    onClick={requestSignOut}
+                                    onClick={handleCloseGallery}
                                     style={{
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: '6px',
-                                        backgroundColor: '#eee',
-                                        color: '#333',
+                                        backgroundColor: '#f3f4f6',
+                                        color: '#1f2937',
+                                        border: '1px solid #d1d5db',
                                         padding: '10px 16px',
                                         borderRadius: '50px',
                                         fontWeight: '600',
                                         fontSize: '0.88rem',
                                     }}
                                 >
-                                    <LogOut size={15} />
-                                    Sign Out
+                                    <X size={15} />
+                                    Close Gallery
                                 </motion.button>
-                            )}
+                            </div>
                         </div>
-                    </div>
-                </Reveal3D>
+
+                        {/* Section Filter Tabs */}
+                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '26px' }}>
+                            {[
+                                { id: 'all', label: `All (${allPhotos.length + allVideos.length})` },
+                                { id: 'photos', label: `Photos (${allPhotos.length})` },
+                                { id: 'videos', label: `Videos (${allVideos.length})` },
+                            ].map((tab) => {
+                                const active = activeTab === tab.id;
+                                return (
+                                    <button
+                                        key={tab.id}
+                                        type="button"
+                                        onClick={() => setActiveTab(tab.id)}
+                                        style={{
+                                            padding: '9px 18px',
+                                            borderRadius: '50px',
+                                            fontWeight: '600',
+                                            fontSize: '0.9rem',
+                                            backgroundColor: active ? 'var(--color-primary)' : '#fff',
+                                            color: active ? '#fff' : '#374151',
+                                            border: active ? '1px solid var(--color-primary)' : '1px solid #d1d5db',
+                                        }}
+                                    >
+                                        {tab.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
 
                 {/* Multi-Select Action Bar */}
                 <AnimatePresence>
@@ -706,223 +877,233 @@ const Gallery = () => {
                 </AnimatePresence>
 
                 {/* Photos */}
-                <Reveal3D delay={0.05}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
-                        <h3 style={{ color: 'var(--color-primary-light)', margin: 0 }}>Photos</h3>
-                        {loadingItems && <span style={{ fontSize: '0.85rem', color: 'var(--color-text-light)' }}>Loading gallery...</span>}
-                    </div>
-                </Reveal3D>
-                {allPhotos.length === 0 && !loadingItems ? (
-                    <p style={{ color: 'var(--color-text-light)', marginBottom: '50px' }}>
-                        No photos in the gallery yet. Sign in with Admin Upload to add photos.
-                    </p>
-                ) : (
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))',
-                            gap: '22px',
-                            marginBottom: '60px',
-                        }}
-                    >
-                        {allPhotos.map((photo, index) => {
-                            const isSelected = selectedIds.includes(photo.id);
-                            return (
-                                <Reveal3D key={photo.id} delay={(index % 4) * 0.06}>
-                                    <TiltCard3D
-                                        maxTilt={10}
-                                        scaleOnHover={1.03}
-                                        onClick={() => {
-                                            if (selectionMode) {
-                                                toggleItemSelection(photo.id);
-                                            } else {
-                                                setSelectedPhotoIndex(index);
-                                            }
-                                        }}
-                                        className="gallery-item"
-                                        style={{
-                                            aspectRatio: '16/9',
-                                            backgroundColor: '#ddd',
-                                            borderRadius: '14px',
-                                            overflow: 'hidden',
-                                            cursor: 'pointer',
-                                            boxShadow: isSelected
-                                                ? '0 0 0 3px var(--color-secondary), 0 14px 30px rgba(212, 175, 55, 0.35)'
-                                                : '0 14px 30px rgba(0,0,0,0.1)',
-                                            border: isSelected
-                                                ? '2px solid var(--color-secondary)'
-                                                : '1px solid rgba(212, 175, 55, 0.25)',
-                                        }}
-                                    >
-                                        <img
-                                            src={photo.src}
-                                            alt={photo.alt}
-                                            loading="lazy"
-                                            style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.45s ease' }}
-                                            className="gallery-img"
-                                        />
-                                        <CardAdminControl
-                                            session={session}
-                                            item={photo}
-                                            selectionMode={selectionMode}
-                                            isSelected={isSelected}
-                                            onToggleSelect={toggleItemSelection}
-                                            onRequestDelete={requestSingleDelete}
-                                        />
-                                        <div
-                                            style={{
-                                                position: 'absolute',
-                                                top: '10px',
-                                                right: '10px',
-                                                background: 'rgba(26, 77, 46, 0.78)',
-                                                color: '#fff',
-                                                width: '32px',
-                                                height: '32px',
-                                                borderRadius: '50%',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                opacity: 0,
-                                                transition: 'opacity 0.3s ease',
-                                                zIndex: 2,
-                                            }}
-                                            className="zoom-badge"
-                                        >
-                                            <Maximize2 size={15} />
-                                        </div>
-                                        <div
-                                            style={{
-                                                position: 'absolute',
-                                                bottom: 0,
-                                                left: 0,
-                                                right: 0,
-                                                background: 'linear-gradient(transparent, rgba(0,0,0,0.78))',
-                                                color: '#fff',
-                                                padding: '22px 12px 10px',
-                                                fontSize: '0.85rem',
-                                                fontWeight: '500',
-                                                transform: 'translateY(100%)',
-                                                transition: 'transform 0.3s ease',
-                                                zIndex: 2,
-                                            }}
-                                            className="caption"
-                                        >
-                                            {photo.alt}
-                                        </div>
-                                    </TiltCard3D>
-                                </Reveal3D>
-                            );
-                        })}
-                    </div>
+                {(activeTab === 'all' || activeTab === 'photos') && (
+                    <>
+                        <Reveal3D delay={0.05}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+                                <h3 style={{ color: 'var(--color-primary-light)', margin: 0 }}>Photos</h3>
+                                {loadingItems && <span style={{ fontSize: '0.85rem', color: 'var(--color-text-light)' }}>Loading gallery...</span>}
+                            </div>
+                        </Reveal3D>
+                        {allPhotos.length === 0 && !loadingItems ? (
+                            <p style={{ color: 'var(--color-text-light)', marginBottom: '50px' }}>
+                                No photos in the gallery yet. Sign in with Admin Upload to add photos.
+                            </p>
+                        ) : (
+                            <div
+                                style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))',
+                                    gap: '22px',
+                                    marginBottom: activeTab === 'all' ? '60px' : '10px',
+                                }}
+                            >
+                                {allPhotos.map((photo, index) => {
+                                    const isSelected = selectedIds.includes(photo.id);
+                                    return (
+                                        <Reveal3D key={photo.id} delay={(index % 4) * 0.06}>
+                                            <TiltCard3D
+                                                maxTilt={10}
+                                                scaleOnHover={1.03}
+                                                onClick={() => {
+                                                    if (selectionMode) {
+                                                        toggleItemSelection(photo.id);
+                                                    } else {
+                                                        setSelectedPhotoIndex(index);
+                                                    }
+                                                }}
+                                                className="gallery-item"
+                                                style={{
+                                                    aspectRatio: '16/9',
+                                                    backgroundColor: '#ddd',
+                                                    borderRadius: '14px',
+                                                    overflow: 'hidden',
+                                                    cursor: 'pointer',
+                                                    boxShadow: isSelected
+                                                        ? '0 0 0 3px var(--color-secondary), 0 14px 30px rgba(212, 175, 55, 0.35)'
+                                                        : '0 14px 30px rgba(0,0,0,0.1)',
+                                                    border: isSelected
+                                                        ? '2px solid var(--color-secondary)'
+                                                        : '1px solid rgba(212, 175, 55, 0.25)',
+                                                }}
+                                            >
+                                                <img
+                                                    src={photo.src}
+                                                    alt={photo.alt}
+                                                    loading="lazy"
+                                                    style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.45s ease' }}
+                                                    className="gallery-img"
+                                                />
+                                                <CardAdminControl
+                                                    session={session}
+                                                    item={photo}
+                                                    selectionMode={selectionMode}
+                                                    isSelected={isSelected}
+                                                    onToggleSelect={toggleItemSelection}
+                                                    onRequestDelete={requestSingleDelete}
+                                                />
+                                                <div
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: '10px',
+                                                        right: '10px',
+                                                        background: 'rgba(26, 77, 46, 0.78)',
+                                                        color: '#fff',
+                                                        width: '32px',
+                                                        height: '32px',
+                                                        borderRadius: '50%',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        opacity: 0,
+                                                        transition: 'opacity 0.3s ease',
+                                                        zIndex: 2,
+                                                    }}
+                                                    className="zoom-badge"
+                                                >
+                                                    <Maximize2 size={15} />
+                                                </div>
+                                                <div
+                                                    style={{
+                                                        position: 'absolute',
+                                                        bottom: 0,
+                                                        left: 0,
+                                                        right: 0,
+                                                        background: 'linear-gradient(transparent, rgba(0,0,0,0.78))',
+                                                        color: '#fff',
+                                                        padding: '22px 12px 10px',
+                                                        fontSize: '0.85rem',
+                                                        fontWeight: '500',
+                                                        transform: 'translateY(100%)',
+                                                        transition: 'transform 0.3s ease',
+                                                        zIndex: 2,
+                                                    }}
+                                                    className="caption"
+                                                >
+                                                    {photo.alt}
+                                                </div>
+                                            </TiltCard3D>
+                                        </Reveal3D>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </>
                 )}
 
                 {/* Videos */}
-                <Reveal3D>
-                    <h3 style={{ marginBottom: '20px', color: 'var(--color-primary-light)' }}>Videos</h3>
-                </Reveal3D>
-                {allVideos.length === 0 && !loadingItems ? (
-                    <p style={{ color: 'var(--color-text-light)' }}>
-                        No videos uploaded yet. Sign in with Admin Upload to publish videos.
-                    </p>
-                ) : (
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-                            gap: '28px',
-                        }}
-                    >
-                        {allVideos.map((vid, idx) => {
-                            const isSelected = selectedIds.includes(vid.id);
-                            return (
-                                <Reveal3D key={vid.id} delay={idx * 0.08}>
-                                    <TiltCard3D
-                                        maxTilt={8}
-                                        scaleOnHover={1.03}
-                                        onClick={() => {
-                                            if (selectionMode) {
-                                                toggleItemSelection(vid.id);
-                                            } else {
-                                                setSelectedVideo(vid);
-                                            }
-                                        }}
-                                        style={{
-                                            backgroundColor: '#fff',
-                                            padding: '16px',
-                                            borderRadius: '14px',
-                                            boxShadow: isSelected
-                                                ? '0 0 0 3px var(--color-secondary), 0 14px 30px rgba(212, 175, 55, 0.3)'
-                                                : '0 12px 28px rgba(0,0,0,0.07)',
-                                            cursor: 'pointer',
-                                            border: isSelected
-                                                ? '2px solid var(--color-secondary)'
-                                                : '1px solid rgba(212, 175, 55, 0.2)',
-                                        }}
-                                    >
-                                        <div
-                                            style={{
-                                                aspectRatio: '16/9',
-                                                background: 'linear-gradient(135deg, #1A4D2E, #0F2E1B)',
-                                                borderRadius: '10px',
-                                                marginBottom: '12px',
-                                                display: 'flex',
-                                                flexDirection: 'column',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                gap: '10px',
-                                                color: '#fff',
-                                                position: 'relative',
-                                                overflow: 'hidden',
-                                            }}
-                                        >
-                                            <video
-                                                src={vid.src}
-                                                muted
-                                                preload="metadata"
-                                                style={{
-                                                    position: 'absolute',
-                                                    inset: 0,
-                                                    width: '100%',
-                                                    height: '100%',
-                                                    objectFit: 'cover',
-                                                    opacity: 0.45,
+                {(activeTab === 'all' || activeTab === 'videos') && (
+                    <>
+                        <Reveal3D>
+                            <h3 style={{ marginBottom: '20px', color: 'var(--color-primary-light)' }}>Videos</h3>
+                        </Reveal3D>
+                        {allVideos.length === 0 && !loadingItems ? (
+                            <p style={{ color: 'var(--color-text-light)' }}>
+                                No videos uploaded yet. Sign in with Admin Upload to publish videos.
+                            </p>
+                        ) : (
+                            <div
+                                style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                                    gap: '28px',
+                                }}
+                            >
+                                {allVideos.map((vid, idx) => {
+                                    const isSelected = selectedIds.includes(vid.id);
+                                    return (
+                                        <Reveal3D key={vid.id} delay={idx * 0.08}>
+                                            <TiltCard3D
+                                                maxTilt={8}
+                                                scaleOnHover={1.03}
+                                                onClick={() => {
+                                                    if (selectionMode) {
+                                                        toggleItemSelection(vid.id);
+                                                    } else {
+                                                        setSelectedVideo(vid);
+                                                    }
                                                 }}
-                                            />
-                                            <CardAdminControl
-                                                session={session}
-                                                item={vid}
-                                                selectionMode={selectionMode}
-                                                isSelected={isSelected}
-                                                onToggleSelect={toggleItemSelection}
-                                                onRequestDelete={requestSingleDelete}
-                                                isVideo
-                                            />
-                                            <div
                                                 style={{
-                                                    width: '52px',
-                                                    height: '52px',
-                                                    borderRadius: '50%',
-                                                    backgroundColor: 'var(--color-secondary)',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    boxShadow: '0 6px 20px rgba(212, 175, 55, 0.45)',
-                                                    position: 'relative',
-                                                    zIndex: 2,
+                                                    backgroundColor: '#fff',
+                                                    padding: '16px',
+                                                    borderRadius: '14px',
+                                                    boxShadow: isSelected
+                                                        ? '0 0 0 3px var(--color-secondary), 0 14px 30px rgba(212, 175, 55, 0.3)'
+                                                        : '0 12px 28px rgba(0,0,0,0.07)',
+                                                    cursor: 'pointer',
+                                                    border: isSelected
+                                                        ? '2px solid var(--color-secondary)'
+                                                        : '1px solid rgba(212, 175, 55, 0.2)',
                                                 }}
                                             >
-                                                <Play size={22} fill="#fff" color="#fff" />
-                                            </div>
-                                            <span style={{ fontSize: '0.85rem', opacity: 0.9, position: 'relative', zIndex: 2 }}>
-                                                Watch Video
-                                            </span>
-                                        </div>
-                                        <h4 style={{ fontSize: '1.05rem', transform: 'translateZ(15px)' }}>{vid.title}</h4>
-                                    </TiltCard3D>
-                                </Reveal3D>
-                            );
-                        })}
-                    </div>
+                                                <div
+                                                    style={{
+                                                        aspectRatio: '16/9',
+                                                        background: 'linear-gradient(135deg, #1A4D2E, #0F2E1B)',
+                                                        borderRadius: '10px',
+                                                        marginBottom: '12px',
+                                                        display: 'flex',
+                                                        flexDirection: 'column',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        gap: '10px',
+                                                        color: '#fff',
+                                                        position: 'relative',
+                                                        overflow: 'hidden',
+                                                    }}
+                                                >
+                                                    <video
+                                                        src={vid.src}
+                                                        muted
+                                                        preload="metadata"
+                                                        style={{
+                                                            position: 'absolute',
+                                                            inset: 0,
+                                                            width: '100%',
+                                                            height: '100%',
+                                                            objectFit: 'cover',
+                                                            opacity: 0.45,
+                                                        }}
+                                                    />
+                                                    <CardAdminControl
+                                                        session={session}
+                                                        item={vid}
+                                                        selectionMode={selectionMode}
+                                                        isSelected={isSelected}
+                                                        onToggleSelect={toggleItemSelection}
+                                                        onRequestDelete={requestSingleDelete}
+                                                        isVideo
+                                                    />
+                                                    <div
+                                                        style={{
+                                                            width: '52px',
+                                                            height: '52px',
+                                                            borderRadius: '50%',
+                                                            backgroundColor: 'var(--color-secondary)',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'center',
+                                                            boxShadow: '0 6px 20px rgba(212, 175, 55, 0.45)',
+                                                            position: 'relative',
+                                                            zIndex: 2,
+                                                        }}
+                                                    >
+                                                        <Play size={22} fill="#fff" color="#fff" />
+                                                    </div>
+                                                    <span style={{ fontSize: '0.85rem', opacity: 0.9, position: 'relative', zIndex: 2 }}>
+                                                        Watch Video
+                                                    </span>
+                                                </div>
+                                                <h4 style={{ fontSize: '1.05rem', transform: 'translateZ(15px)' }}>{vid.title}</h4>
+                                            </TiltCard3D>
+                                        </Reveal3D>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </>
+                )}
+                    </motion.div>
                 )}
             </div>
 

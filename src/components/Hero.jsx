@@ -1,6 +1,5 @@
 import React, { Suspense, lazy } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
 import { IslamicGeoOrb3D } from './Motion3D';
 
 const HeroScene3D = lazy(() => import('./HeroScene3D'));
@@ -238,24 +237,6 @@ const Hero = () => {
                     </motion.div>
                 </motion.div>
             </div>
-
-            {/* Subtle Scroll Down Prompt */}
-            <motion.a
-                href="#about"
-                aria-label="Scroll to About section"
-                animate={shouldReduceMotion ? undefined : { y: [0, 8, 0] }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                style={{
-                    position: 'absolute',
-                    bottom: '22px',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    zIndex: 2,
-                    color: 'rgba(255,255,255,0.75)',
-                }}
-            >
-                <ChevronDown size={28} />
-            </motion.a>
 
             <style>{`
                 .cta-hover:hover {
