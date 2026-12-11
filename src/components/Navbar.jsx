@@ -101,14 +101,16 @@ const Navbar = () => {
                 >
                     <img
                         src="/logos/madarsa-logo.jpeg"
-                        alt="Madarsa Logo"
+                        alt="Jamia Islamiya Ma'arif Ul Uloom Logo"
                         style={{
-                            height: '50px',
-                            width: '50px',
-                            objectFit: 'cover',
-                            borderRadius: '50%',
+                            height: '52px',
+                            width: '52px',
+                            objectFit: 'contain',
+                            backgroundColor: '#fff',
+                            padding: '3px',
+                            borderRadius: '12px',
                             boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
-                            border: '2px solid rgba(212, 175, 55, 0.7)'
+                            border: '2px solid rgba(212, 175, 55, 0.75)'
                         }}
                     />
                     <div className="logo-details">
@@ -134,20 +136,36 @@ const Navbar = () => {
                 </nav>
 
                 {/* Right Logos (Urdu & Welfare) */}
-                <div style={{ display: 'flex', gap: '15px', alignItems: 'center', marginLeft: '30px' }} className="right-logos">
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginLeft: '24px' }} className="right-logos">
                     <motion.img
                         src="/logos/urdu-logo.jpeg"
-                        alt="Urdu Logo"
+                        alt="Jamia Islamiya Miraj Ul Banat Urdu Logo"
                         whileHover={{ scale: 1.08, rotateY: 12 }}
                         transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-                        style={{ height: '58px', width: 'auto', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.18)' }}
+                        style={{
+                            height: '56px',
+                            width: 'auto',
+                            objectFit: 'contain',
+                            backgroundColor: '#fff',
+                            padding: '3px',
+                            borderRadius: '10px',
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.18)',
+                        }}
                     />
                     <motion.img
                         src="/logos/welfare-logo.jpeg"
-                        alt="Welfare Society Logo"
+                        alt="Madani Education & Social Welfare Society Logo"
                         whileHover={{ scale: 1.08, rotateY: -12 }}
                         transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-                        style={{ height: '58px', width: 'auto', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.18)' }}
+                        style={{
+                            height: '56px',
+                            width: 'auto',
+                            objectFit: 'contain',
+                            backgroundColor: '#fff',
+                            padding: '3px',
+                            borderRadius: '10px',
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.18)',
+                        }}
                     />
                 </div>
 
@@ -182,6 +200,18 @@ const Navbar = () => {
                                     {link.name}
                                 </a>
                             ))}
+                            <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', paddingTop: '14px' }}>
+                                <img
+                                    src="/logos/urdu-logo.jpeg"
+                                    alt="Jamia Islamiya Miraj Ul Banat Urdu Logo"
+                                    style={{ height: '50px', width: 'auto', objectFit: 'contain', backgroundColor: '#fff', padding: '2px', borderRadius: '8px' }}
+                                />
+                                <img
+                                    src="/logos/welfare-logo.jpeg"
+                                    alt="Madani Education & Social Welfare Society Logo"
+                                    style={{ height: '50px', width: 'auto', objectFit: 'contain', backgroundColor: '#fff', padding: '2px', borderRadius: '8px' }}
+                                />
+                            </div>
                         </motion.div>
                     )}
                 </AnimatePresence>
